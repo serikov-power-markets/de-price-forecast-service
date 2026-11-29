@@ -1,7 +1,7 @@
 {
-  "day": "2026-11-27",
+  "day": "2026-11-29",
   "checks": {
-    "day": "2026-11-27",
+    "day": "2026-11-29",
     "ok": true,
     "errors": [],
     "warnings": []
@@ -9,39 +9,39 @@
   "drift": {
     "features": {
       "price": {
-        "psi": 2.8041,
+        "psi": 2.7634,
         "status": "significant"
       },
       "load": {
-        "psi": 0.0796,
-        "status": "stable"
-      },
-      "res": {
-        "psi": 0.1208,
+        "psi": 0.112,
         "status": "moderate"
       },
+      "res": {
+        "psi": 0.0951,
+        "status": "stable"
+      },
       "residual_load": {
-        "psi": 0.1989,
+        "psi": 0.1486,
         "status": "moderate"
       },
       "eua": {
-        "recent_mean": 86.91,
+        "recent_mean": 86.55,
         "train_p05": 64.02,
         "train_p95": 87.0,
         "status": "stable"
       },
       "gas": {
-        "recent_mean": 85.99,
+        "recent_mean": 86.81,
         "train_p05": 30.75,
         "train_p95": 75.33,
         "status": "significant"
       }
     },
     "live": {
-      "days": 12,
-      "live_mae": 41.183,
+      "days": 13,
+      "live_mae": 40.121,
       "backtest_mae": 13.1908,
-      "ratio": 3.122,
+      "ratio": 3.042,
       "alarm": true
     },
     "retrain": true,
@@ -55,6 +55,6 @@
     "gas",
     "live accuracy"
   ],
-  "scored_days": 12,
-  "live_mae_all": 41.18260416666666
+  "scored_days": 13,
+  "live_mae_all": 40.12076923076923
 }
