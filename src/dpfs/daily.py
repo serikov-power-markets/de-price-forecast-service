@@ -143,6 +143,8 @@ def main(argv: list[str] | None = None) -> dict:
         ens = models.Ensemble.load(model_dir)
     q = ens.predict(inp, pd.DatetimeIndex([day]))[0]
     path = write_forecast(q, day, folder)
+    if day <= now.normalize().tz_localize(None):  # late run: the prices of the delivery day are already out
+        perf = score(folder, inp["price"])
     live = report.get("live", {})
     monitoring = {"day": str(day.date()), "checks": quality, "drift": report, "retrained": retrained, "reasons": reasons,
                   "scored_days": int(len(perf)), "live_mae_all": float(perf["mae"].mean()) if len(perf) else None}
