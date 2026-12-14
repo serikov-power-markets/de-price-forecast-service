@@ -9,19 +9,19 @@
   "drift": {
     "features": {
       "price": {
-        "psi": 2.9003,
+        "psi": 2.8185,
         "status": "significant"
       },
       "load": {
-        "psi": 0.4136,
+        "psi": 0.3747,
         "status": "significant"
       },
       "res": {
-        "psi": 0.0769,
+        "psi": 0.0588,
         "status": "stable"
       },
       "residual_load": {
-        "psi": 0.1828,
+        "psi": 0.1862,
         "status": "moderate"
       },
       "eua": {
@@ -55,6 +55,6 @@
     "gas",
     "live accuracy"
   ],
-  "scored_days": 21,
-  "live_mae_all": 39.46454365079365
+  "scored_days": 22,
+  "live_mae_all": 39.90869318181818
 }
