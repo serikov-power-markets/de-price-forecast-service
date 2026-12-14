@@ -1,7 +1,7 @@
 """Daily job: refresh data, retrain when the model is older than a month, forecast tomorrow, score yesterday.
 
     python -m dpfs.daily                 # run by the GitHub Actions schedule every evening (UTC); a run delayed
-                                         # past midnight Berlin forecasts the day it was meant for
+                                         # into the next day forecasts the day it was meant for
     python -m dpfs.daily --day 2026-10-29 --retrain
 
 Writes forecasts/<day>.csv (24 hours x 3 quantiles), updates models/latest when retrained and appends
@@ -88,18 +88,17 @@ def monitor(inp: dict, day: pd.Timestamp, model_dir: Path, perf: pd.DataFrame) -
     return drift.report(inp, window, recent, perf, backtest_mae())
 
 
-LATE_RUN_UNTIL_HOUR = 8  # a scheduled evening run delayed past midnight (Berlin) still forecasts the day it was meant for
+LATE_RUN_UNTIL_HOUR = 17  # before this hour (Berlin) the TSO forecasts for tomorrow are not published yet
 
 
-def target_day(now: pd.Timestamp, folder: Path) -> pd.Timestamp:
-    """Delivery day of a scheduled run: tomorrow, or today when the evening run was delayed past midnight.
+def target_day(now: pd.Timestamp) -> pd.Timestamp:
+    """Delivery day of a scheduled run: tomorrow, or today when the evening run was delayed into the next day.
 
-    GitHub Actions often starts scheduled jobs hours late. A run at 02:00 Berlin belongs to the previous evening,
-    and the model only uses prices up to the day before the delivery day, so it gets the same inputs as on time."""
+    GitHub Actions often starts scheduled jobs many hours late. A run next morning belongs to the previous evening,
+    and the model only uses prices up to the day before the delivery day, so it gets the same inputs as on time.
+    If that day is already written, main() skips it."""
     today = now.normalize().tz_localize(None)
-    if now.hour < LATE_RUN_UNTIL_HOUR and not (folder / f"{today.date()}.csv").exists():
-        return today
-    return today + pd.Timedelta(days=1)
+    return today if now.hour < LATE_RUN_UNTIL_HOUR else today + pd.Timedelta(days=1)
 
 
 def main(argv: list[str] | None = None) -> dict:
@@ -113,7 +112,7 @@ def main(argv: list[str] | None = None) -> dict:
     if args.day:
         day = pd.Timestamp(args.day)
     else:
-        day = target_day(now, folder)
+        day = target_day(now)
         if (folder / f"{day.date()}.csv").exists() and not args.retrain:
             print(json.dumps({"day": str(day.date()), "skipped": "forecast already written"}))
             return {"day": str(day.date()), "skipped": True}
