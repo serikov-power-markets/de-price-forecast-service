@@ -1,7 +1,7 @@
 {
-  "day": "2026-12-14",
+  "day": "2026-12-15",
   "checks": {
-    "day": "2026-12-14",
+    "day": "2026-12-15",
     "ok": true,
     "errors": [],
     "warnings": []
@@ -9,29 +9,29 @@
   "drift": {
     "features": {
       "price": {
-        "psi": 2.8185,
+        "psi": 2.8817,
         "status": "significant"
       },
       "load": {
-        "psi": 0.3747,
+        "psi": 0.413,
         "status": "significant"
       },
       "res": {
-        "psi": 0.0588,
-        "status": "stable"
-      },
-      "residual_load": {
-        "psi": 0.1862,
+        "psi": 0.104,
         "status": "moderate"
       },
+      "residual_load": {
+        "psi": 0.2585,
+        "status": "significant"
+      },
       "eua": {
-        "recent_mean": 83.55,
+        "recent_mean": 83.25,
         "train_p05": 64.02,
         "train_p95": 87.0,
         "status": "stable"
       },
       "gas": {
-        "recent_mean": 87.13,
+        "recent_mean": 87.15,
         "train_p05": 30.75,
         "train_p95": 86.81,
         "status": "significant"
@@ -39,22 +39,24 @@
     },
     "live": {
       "days": 14,
-      "live_mae": 35.254,
+      "live_mae": 36.079,
       "backtest_mae": 13.1908,
-      "ratio": 2.673,
+      "ratio": 2.735,
       "alarm": true
     },
     "retrain": true,
     "reasons": [
+      "residual_load",
       "gas",
       "live accuracy"
     ]
   },
   "retrained": true,
   "reasons": [
+    "residual_load",
     "gas",
     "live accuracy"
   ],
-  "scored_days": 22,
-  "live_mae_all": 39.90869318181818
+  "scored_days": 23,
+  "live_mae_all": 38.580380434782604
 }
