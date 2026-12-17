@@ -1,7 +1,7 @@
 {
-  "day": "2026-12-17",
+  "day": "2026-12-18",
   "checks": {
-    "day": "2026-12-17",
+    "day": "2026-12-18",
     "ok": true,
     "errors": [],
     "warnings": []
@@ -9,29 +9,29 @@
   "drift": {
     "features": {
       "price": {
-        "psi": 3.277,
+        "psi": 3.097,
         "status": "significant"
       },
       "load": {
-        "psi": 0.3341,
+        "psi": 0.2908,
         "status": "significant"
       },
       "res": {
-        "psi": 0.2482,
+        "psi": 0.2475,
         "status": "moderate"
       },
       "residual_load": {
-        "psi": 0.4684,
+        "psi": 0.3318,
         "status": "significant"
       },
       "eua": {
-        "recent_mean": 82.79,
-        "train_p05": 64.31,
+        "recent_mean": 82.57,
+        "train_p05": 64.55,
         "train_p95": 87.0,
         "status": "stable"
       },
       "gas": {
-        "recent_mean": 87.2,
+        "recent_mean": 87.23,
         "train_p05": 30.75,
         "train_p95": 86.81,
         "status": "significant"
@@ -39,9 +39,9 @@
     },
     "live": {
       "days": 14,
-      "live_mae": 32.237,
+      "live_mae": 31.669,
       "backtest_mae": 13.1908,
-      "ratio": 2.444,
+      "ratio": 2.401,
       "alarm": true
     },
     "retrain": true,
