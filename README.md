@@ -103,7 +103,8 @@ What a model that runs every day needs besides the model.
 - **Data checks** (`dpfs/checks.py`, before every forecast in the service and the daily job). Errors stop
   the forecast (the service answers 422 with the reasons): TSO load and renewable forecasts missing or
   outside plausible ranges for the day, missing or implausible prices on the lag days (d-1, d-2, d-3,
-  d-7), missing fuel prices. Warnings are returned with the forecast: a jump in the TSO forecasts far
+  d-7), missing fuel prices. One lag day for which SMARD published no prices at all (19 December 2026) is
+  replaced by the same weekday a week earlier, with a warning; scores and training keep the gap. Warnings are returned with the forecast: a jump in the TSO forecasts far
   outside the last 60 days, and fuel prices carried forward from an old publication (EUA auction older
   than 14 days, gas more than one month beyond its month).
 - **Drift monitoring** (`dpfs/drift.py`). Hourly prices, load, renewables and residual load of the last

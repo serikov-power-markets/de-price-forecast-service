@@ -58,10 +58,19 @@ def parse_chunk(doc: dict) -> pd.DataFrame:
     return df[["ts_utc", "value"]]
 
 
+GAP_RETRY = pd.Timedelta(days=30)  # a finished week with gaps is asked for again for this long
+
+
+def has_gaps(doc: dict) -> bool:
+    """True when SMARD has published hours without a value in this chunk."""
+    return any(v is None for _, v in doc.get("series", []))
+
+
 def load_series(name: str, start: str, end: str, cache_dir: Path, region: str = REGION) -> pd.DataFrame:
     """Hourly series `name` between start and end (inclusive dates, UTC), from cache or SMARD.
 
-    A chunk is cached once it lies fully in the past, so a rerun downloads only the current week.
+    A chunk is cached once it lies fully in the past, so a rerun downloads only the current week and
+    recent weeks with unpublished hours.
     """
     filter_id = SERIES[name]
     start_ts = pd.Timestamp(start, tz="UTC")
@@ -81,11 +90,11 @@ def load_series(name: str, start: str, end: str, cache_dir: Path, region: str = 
         if t0 + week <= start_ts or t0 >= end_ts:
             continue
         path = folder / f"{ts}.json"
-        if path.exists():
-            doc = json.loads(path.read_text(encoding="utf-8"))
-        else:
+        doc = json.loads(path.read_text(encoding="utf-8")) if path.exists() else None
+        now = pd.Timestamp.now(tz="UTC")
+        if doc is None or (has_gaps(doc) and t0 + week + GAP_RETRY > now):
             doc = _get_json(f"{BASE}/{filter_id}/{region}/{filter_id}_{region}_hour_{ts}.json")
-            if t0 + week < pd.Timestamp.now(tz="UTC"):
+            if t0 + week < now:
                 path.write_text(json.dumps(doc), encoding="utf-8")
             time.sleep(0.2)  # keep the request rate low
         frames.append(parse_chunk(doc))

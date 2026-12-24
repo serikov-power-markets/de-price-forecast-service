@@ -18,6 +18,26 @@ def test_checks_pass_on_clean_inputs(inp):
     assert r["ok"] and r["errors"] == []
 
 
+def test_one_price_day_without_values_is_bridged_in_a_copy(inp):
+    d = pd.Timestamp("2023-12-01")
+    x = _copy(inp)
+    gap = d - pd.Timedelta(days=2)
+    x["price"].loc[gap] = np.nan
+    assert not checks.check_inputs(x, d)["ok"]
+    y, notes = checks.bridge_price_gap(x, d)
+    assert checks.check_inputs(y, d)["ok"] and "2023-11-29" in notes[0] and "2023-11-22" in notes[0]
+    assert (y["price"].loc[gap] == x["price"].loc[gap - pd.Timedelta(days=7)]).all()
+    assert x["price"].loc[gap].isna().all()          # scores and training still see the gap
+
+
+def test_two_missing_price_days_still_stop_the_forecast(inp):
+    d = pd.Timestamp("2023-12-01")
+    x = _copy(inp)
+    x["price"].loc[[d - pd.Timedelta(days=1), d - pd.Timedelta(days=2)]] = np.nan
+    y, notes = checks.bridge_price_gap(x, d)
+    assert notes == [] and not checks.check_inputs(y, d)["ok"]
+
+
 def test_checks_catch_missing_hours_bad_prices_and_missing_fuels(inp):
     d = pd.Timestamp("2023-12-01")
     x = _copy(inp)

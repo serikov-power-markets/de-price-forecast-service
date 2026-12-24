@@ -185,13 +185,14 @@ def create_app(model_dir: Path = MODEL_DIR, provider: Callable[[pd.Timestamp], d
             raise HTTPException(502, f"inputs unavailable: {exc}") from exc
         if d not in inp["load"].index or inp["load"].loc[d].isna().any():
             raise HTTPException(404, f"TSO forecasts for {day} are not available yet")
-        quality = checks.check_inputs(inp, d)
+        bridged, notes = checks.bridge_price_gap(inp, d)
+        quality = checks.check_inputs(bridged, d)
         if not quality["ok"]:
             raise HTTPException(422, {"message": "input checks failed", "errors": quality["errors"]})
-        q = ens.predict(inp, pd.DatetimeIndex([d]))[0]
+        q = ens.predict(bridged, pd.DatetimeIndex([d]))[0]
         hours = [{"hour": h, "q10": round(float(q[h, 0]), 2), "q50": round(float(q[h, 1]), 2),
                   "q90": round(float(q[h, 2]), 2)} for h in range(24)]
-        out = {"day": day, "unit": "EUR/MWh", "zone": "DE-LU", "hours": hours, "warnings": quality["warnings"]}
+        out = {"day": day, "unit": "EUR/MWh", "zone": "DE-LU", "hours": hours, "warnings": notes + quality["warnings"]}
         price = inp["price"]
         if d in price.index and not price.loc[d].isna().any():   # auction already cleared: show the outcome
             actual = price.loc[d].to_numpy(float)

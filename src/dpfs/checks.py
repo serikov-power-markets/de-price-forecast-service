@@ -24,6 +24,26 @@ def _missing(df: pd.DataFrame, day: pd.Timestamp) -> int:
     return int(df.loc[day].isna().sum())
 
 
+def bridge_price_gap(inp: dict, day: pd.Timestamp) -> tuple[dict, list[str]]:
+    """Replace one lag day without published prices by the same weekday one week earlier.
+
+    SMARD left out all prices of 19 December 2026, which stopped the forecasts of the days that use them.
+    Only a single lag day without any value is bridged, only in a copy used for the prediction: scores,
+    drift statistics and training keep the gap. More missing days still stop the forecast.
+    """
+    day = pd.Timestamp(day)
+    price = inp["price"]
+    gaps = [d for d in (day - pd.Timedelta(days=lag) for lag in PRICE_LAGS) if _missing(price, d) == 24]
+    if len(gaps) != 1:
+        return inp, []
+    gap, source = gaps[0], gaps[0] - pd.Timedelta(days=7)
+    if _missing(price, source):
+        return inp, []
+    filled = price.copy()
+    filled.loc[gap] = price.loc[source].to_numpy()
+    return {**inp, "price": filled}, [f"price: no values published for {gap.date()}, {source.date()} used instead"]
+
+
 def check_inputs(inp: dict, day: pd.Timestamp) -> dict:
     """Checks for forecasting `day`: TSO forecasts for the day, price history for the lags, fuel prices."""
     day = pd.Timestamp(day)

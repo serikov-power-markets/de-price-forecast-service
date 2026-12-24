@@ -119,7 +119,9 @@ def main(argv: list[str] | None = None) -> dict:
     inp = load_inputs((day - pd.Timedelta(days=WINDOW + 10)).date().isoformat(), day.date().isoformat(), DATA)
     if inp["load"].loc[day].isna().any():
         raise SystemExit(f"TSO forecasts for {day.date()} not published yet")
-    quality = checks.check_inputs(inp, day)
+    bridged, notes = checks.bridge_price_gap(inp, day)
+    quality = checks.check_inputs(bridged, day)
+    quality["warnings"] = notes + quality["warnings"]
     if not quality["ok"]:
         (folder / "checks.json").write_text(json.dumps(quality, indent=2), encoding="utf-8")
         raise SystemExit("input checks failed: " + "; ".join(quality["errors"]))
@@ -141,7 +143,7 @@ def main(argv: list[str] | None = None) -> dict:
                               extra={"checks": quality, "drift": report})
     else:
         ens = models.Ensemble.load(model_dir)
-    q = ens.predict(inp, pd.DatetimeIndex([day]))[0]
+    q = ens.predict(bridged, pd.DatetimeIndex([day]))[0]
     path = write_forecast(q, day, folder)
     if day <= now.normalize().tz_localize(None):  # late run: the prices of the delivery day are already out
         perf = score(folder, inp["price"])

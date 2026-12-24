@@ -48,3 +48,8 @@ def test_parse_chunk_drops_nulls():
     doc = {"series": [[1704067200000, 50.0], [1704070800000, None]]}
     df = smard.parse_chunk(doc)
     assert len(df) == 1 and df["ts_utc"].iloc[0] == pd.Timestamp("2024-01-01", tz="UTC")
+
+
+def test_chunk_with_unpublished_hours_is_marked():
+    assert smard.has_gaps({"series": [[0, 1.0], [3600000, None]]})
+    assert not smard.has_gaps({"series": [[0, 1.0], [3600000, 2.0]]})
