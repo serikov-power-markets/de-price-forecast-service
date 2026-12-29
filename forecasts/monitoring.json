@@ -1,37 +1,39 @@
 {
-  "day": "2026-12-28",
+  "day": "2026-12-29",
   "checks": {
-    "day": "2026-12-28",
+    "day": "2026-12-29",
     "ok": true,
     "errors": [],
-    "warnings": []
+    "warnings": [
+      "eua: last auction price is 15 days old and carried forward"
+    ]
   },
   "drift": {
     "features": {
       "price": {
-        "psi": 0.9451,
+        "psi": 0.8367,
         "status": "significant"
       },
       "load": {
-        "psi": 0.0426,
+        "psi": 0.0439,
         "status": "stable"
       },
       "res": {
-        "psi": 0.1185,
+        "psi": 0.1441,
         "status": "moderate"
       },
       "residual_load": {
-        "psi": 0.043,
+        "psi": 0.0444,
         "status": "stable"
       },
       "eua": {
-        "recent_mean": 82.04,
+        "recent_mean": 81.91,
         "train_p05": 65.06,
         "train_p95": 87.0,
         "status": "stable"
       },
       "gas": {
-        "recent_mean": 87.47,
+        "recent_mean": 87.49,
         "train_p05": 30.75,
         "train_p95": 86.81,
         "status": "significant"
@@ -39,22 +41,20 @@
     },
     "live": {
       "days": 14,
-      "live_mae": 22.235,
+      "live_mae": 19.291,
       "backtest_mae": 13.1908,
-      "ratio": 1.686,
-      "alarm": true
+      "ratio": 1.462,
+      "alarm": false
     },
     "retrain": true,
     "reasons": [
-      "gas",
-      "live accuracy"
+      "gas"
     ]
   },
   "retrained": true,
   "reasons": [
-    "gas",
-    "live accuracy"
+    "gas"
   ],
-  "scored_days": 33,
-  "live_mae_all": 31.808712121212114
+  "scored_days": 34,
+  "live_mae_all": 31.214926470588225
 }
